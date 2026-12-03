@@ -1,4 +1,3 @@
-
 import numpy as np
 from collections.abc import Callable
 
@@ -37,3 +36,54 @@ def propagate(
     np.ndarray
         Array containing all propagated output samples.
     """
+
+    # Check that the number of samples is positive
+    if n_samples <= 0:
+        raise ValueError("n_samples must be positive")
+
+    # Generate random samples for each input
+    input_samples = []
+
+    for specification in inputs:
+
+        distribution = specification[0]
+
+        if distribution == "constant":
+            value = specification[1]
+            samples = np.full(n_samples, value)
+
+        elif distribution == "normal":
+            mean = specification[1]
+            std = specification[2]
+            samples = rng.normal(mean, std, size=n_samples)
+
+        elif distribution == "poisson":
+            lam = specification[1]
+            samples = rng.poisson(lam, size=n_samples)
+
+        elif distribution == "empirical":
+            values = specification[1]
+            samples = rng.choice(values, size=n_samples)
+
+        else:
+            raise ValueError(
+                f"Unknown input distribution: {distribution}"
+            )
+
+        input_samples.append(samples)
+
+    # Propagate each sample through the given function
+    output_samples = []
+
+    for i in range(n_samples):
+
+        # Collect the i-th sample from each input
+        sample = [samples[i] for samples in input_samples]
+
+        # Evaluate the function using the sampled inputs
+        output = func(*sample)
+
+        output_samples.append(output)
+
+    # Return the complete output distribution
+    return np.array(output_samples)

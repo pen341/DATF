@@ -8,7 +8,7 @@ def propagate(
     func: Callable[..., float],
     n_samples: int
 ) -> np.ndarray:
- """
+    """
     Propagate uncertainties using Monte Carlo simulation.
 
     Parameters:

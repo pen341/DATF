@@ -1,3 +1,3 @@
-from montecarlo.propagation import propagate
+from .propagation import propagate
 
 __all__ = ["propagate"]

@@ -23,6 +23,7 @@ def propagate(
         ("constant", value)
         ("normal", mean, std)
         ("poisson", lam)
+        ("uniform", low, high)
         ("empirical", values)
 
     func : Callable
@@ -64,6 +65,11 @@ def propagate(
         elif distribution == "empirical":
             values = specification[1]
             samples = rng.choice(values, size=n_samples)
+        
+        elif distribution == "uniform":
+            low = specification[1]
+            high = specification[2]
+            samples = rng.uniform(low, high, size=n_samples)
 
         else:
             raise ValueError(

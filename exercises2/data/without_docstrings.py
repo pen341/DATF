@@ -92,7 +92,44 @@ def detect_signal_events(
     min_hits: int = 2,
     max_gap: int = 0,
 ) -> list[tuple[int, int, float]]:
+    """Find signal events made up of samples above a detection threshold.
 
+    A sample is counted as a hit when its value is strictly greater than
+    ``threshold``. Hits belong to the same event when they are consecutive or
+    separated by no more than ``max_gap`` consecutive samples at or below the
+    threshold. Only candidate events containing at least ``min_hits`` hits
+    are returned. The peak of an event is the largest above-threshold sample
+    in that event.
+
+    Args:
+        signal: Ordered signal measurements. Each position represents a
+            sample index.
+        threshold: Detection level. A sample is a hit only if its value is
+            strictly greater than this value.
+        min_hits: Minimum number of above-threshold samples required for an
+            event to be included. Defaults to 2.
+        max_gap: Maximum number of consecutive samples at or below the
+            threshold that may separate hits while keeping them in the same
+            event. Defaults to 0, so the first sample that is not above the
+            threshold closes the current event.
+
+    Returns:
+        A list of ``(start, end, peak)`` tuples. ``start`` is the index of the
+        first hit (inclusive), ``end`` is one position after the last hit
+        (exclusive), and ``peak`` is the largest above-threshold value in the
+        event. Candidate events with fewer than ``min_hits`` hits are left out.
+
+    Raises:
+        ValueError: If ``min_hits`` is less than 1.
+        ValueError: If ``max_gap`` is negative.
+
+    Example:
+        >>> signal = [0.1, 1.2, 0.4, 1.4, 0.0]
+        >>> detect_signal_events(
+        ...     signal, threshold=1.0, min_hits=2, max_gap=1
+        ... )
+        [(1, 4, 1.4)]
+    """
     if min_hits < 1:
         raise ValueError("min_hits must be positive")
 
@@ -120,12 +157,12 @@ def detect_signal_events(
 
         elif start is not None and i - last_hit > max_gap:
 
-                if hits >= min_hits:
-                    events.append((start, last_hit + 1, peak))
+            if hits >= min_hits:
+                events.append((start, last_hit + 1, peak))
 
-                start = None
-                hits = 0
-                peak = float("-inf")
+            start = None
+            hits = 0
+            peak = float("-inf")
 
     if start is not None and hits >= min_hits:
         events.append((start, last_hit + 1, peak))

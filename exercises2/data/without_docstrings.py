@@ -7,7 +7,50 @@ def summarize_measurements(
     scale: float = 1.0,
     max_abs_value: float | None = None,
 ) -> tuple[float, float, int]:
+    """Summarize measurements after background correction and scaling.
 
+    Non-finite readings are ignored. Each remaining reading is corrected by
+    subtracting ``background`` and multiplying by ``scale``. If
+    ``max_abs_value`` is given, corrected values whose absolute value is
+    greater than this limit are ignored. The function then calculates the
+    mean and population standard deviation of the saved values.
+
+    Args:
+        readings: Raw measurement values. At least one valid value must remain
+            after filtering.
+        background: Background level to subtract from each reading. Defaults
+            to 0.0 and must be finite. It should use the same units as the raw
+            readings.
+        scale: Positive, finite multiplicative factor applied after background
+            subtraction, defaults to 1.0.
+        max_abs_value: Optional upper limit on the absolute value of each
+            corrected and scaled measurement. Values with an absolute value
+            greater than this limit are ignored. Defaults to None, meaning no
+            magnitude-based filtering is applied.
+
+    Returns:
+        A tuple containing, in order, the mean of the saved values, their
+        population standard deviation (using a divisor of the number of
+        saved values), and the number of saved measurements.
+
+    Raises:
+        ValueError: If ``readings`` is empty.
+        ValueError: If ``scale`` is not finite or is less than or equal to 0.
+        ValueError: If ``background`` is not finite.
+        ValueError: If ``max_abs_value`` is negative.
+        ValueError: If no measurements remain after filtering out non-finite
+            readings and values exceeding ``max_abs_value``.
+
+    Example:
+        >>> mean, std, count = summarize_measurements(
+        ...     [10.0, 12.0, 14.0, float("nan")],
+        ...     background=2.0,
+        ...     scale=0.5,
+        ...     max_abs_value=5.0,
+        ... )
+        >>> (mean, std, count)
+        (4.5, 0.5, 2)
+    """
     if not readings:
         raise ValueError("No measurements provided")
 
